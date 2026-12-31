@@ -32,3 +32,8 @@ src-tauri/target/
 *.msi
 .DS_Store
 Thumbs.db
+
+# 本地会话与临时产物
+.box-agent/
+_install_test/
+/release/

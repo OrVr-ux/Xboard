@@ -413,23 +413,9 @@ export const useSessionsStore = defineStore('sessions', () => {
     notifyCloud()
   }
 
-  function devConnectionCount() {
-    return mysqlProfiles.value.length + extraProfiles.value.length + redisProfiles.value.length
-  }
-
-  function opsConnectionCount() {
-    return ftpProfiles.value.length
-  }
-
   function assertCanCreate(category: 'dev' | 'ops') {
-    const cloud = useCloudStore()
-    const limit = category === 'dev' ? cloud.effectiveDevLimit : cloud.effectiveOpsLimit
-    if (limit <= 0) return
-    const current = category === 'dev' ? devConnectionCount() : opsConnectionCount()
-    if (current >= limit) {
-      cloud.triggerQuotaLimit({ category, current, limit })
-      throw new QuotaLimitError(category, current, limit)
-    }
+    // 本地模式：不限制连接数量，直接放行。
+    void category
   }
 
   async function addFtpProfile(partial?: Partial<FtpProfile>) {

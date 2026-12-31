@@ -118,7 +118,8 @@ export const useCloudStore = defineStore('cloud', () => {
     { immediate: true },
   )
 
-  const plan = computed<MemberPlan>(() => user.value?.plan_slug || 'free')
+  // 本地模式：不连接云端账号，所有配额均不限制。
+  const plan = computed<MemberPlan>(() => 'free')
   const planName = computed(() => user.value?.plan_name || (plan.value === 'free' ? '基础会员' : plan.value))
   const planExpiresAt = computed(() => user.value?.plan_expires_at || null)
 
@@ -136,50 +137,24 @@ export const useCloudStore = defineStore('cloud', () => {
     }
   }
 
-  const loggedIn = computed(() => Boolean(user.value?.token))
+  const loggedIn = computed(() => false)
 
-  function fallbackPlanConnLimit(slug: string) {
-    if (slug === 'free') return 3
-    if (slug.startsWith('ultra_') || slug === 'life') return 20
-    return 10
-  }
-
-  const effectiveDevLimit = computed(() => {
-    if (!loggedIn.value) return Math.max(0, quota.value.guest_dev_conn_limit)
-    if (typeof user.value?.dev_conn_limit === 'number') return Math.max(0, user.value.dev_conn_limit)
-    if (quota.value.logged_in) return Math.max(0, quota.value.dev_conn_limit)
-    return fallbackPlanConnLimit(plan.value)
-  })
-
-  const effectiveOpsLimit = computed(() => {
-    if (!loggedIn.value) return Math.max(0, quota.value.guest_ops_conn_limit)
-    if (typeof user.value?.ops_conn_limit === 'number') return Math.max(0, user.value.ops_conn_limit)
-    if (quota.value.logged_in) return Math.max(0, quota.value.ops_conn_limit)
-    return fallbackPlanConnLimit(plan.value)
-  })
-
-  const effectiveTunnelLimit = computed(() => {
-    if (!loggedIn.value) return 1
-    const slug = plan.value
-    if (slug === 'free') return 1
-    if (slug.startsWith('ultra_') || slug === 'life') return 10
-    return 3
-  })
+  // 本地模式：连接数与隧道数均不限制（0 表示不限制）。
+  const effectiveDevLimit = computed(() => 0)
+  const effectiveOpsLimit = computed(() => 0)
+  const effectiveTunnelLimit = computed(() => 0)
 
   function askLogin() {
-    loginAsk.value += 1
+    // 本地模式：不使用登录，无需弹窗。
   }
 
   function askUpgrade() {
-    if (!loggedIn.value) {
-      askLogin()
-      return
-    }
-    upgradeAsk.value += 1
+    // 本地模式：不使用会员升级，无需弹窗。
   }
 
-  function triggerQuotaLimit(state: QuotaPromptState) {
-    quotaPrompt.value = state
+  function triggerQuotaLimit(_state: QuotaPromptState) {
+    // 本地模式：不限制数量，配额提示不再触发。
+    quotaPrompt.value = null
   }
 
   function closeQuotaPrompt() {
